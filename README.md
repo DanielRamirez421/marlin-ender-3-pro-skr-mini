@@ -21,6 +21,101 @@ Marlin 2.1 continues to support both 32-bit ARM and 8-bit AVR boards while addin
 
 Download earlier versions of Marlin on the [Releases page](//github.com/MarlinFirmware/Marlin/releases).
 
+## Current Configuration (Ender-3 Pro Build in This Repo)
+
+This repository is currently configured for an **Ender-3 Pro** with these upgrades:
+
+- **Mainboard:** BTT **SKR Mini E3 V3.0** (`BOARD_BTT_SKR_MINI_E3_V3_0`)
+- **Dual Z upgrade:** Creality dual Z (two Z motors)
+- **Extruder / hotend:** **Sprite Pro** (direct drive)
+- **Bed probe:** **CR Touch** (configured as `BLTOUCH` in Marlin)
+- **Filament sensor:** Runout sensor enabled
+
+### Firmware Snapshot (What is enabled right now)
+
+#### Core hardware and communication
+
+- Machine name: `Ender-3 Pro`
+- Serial: `SERIAL_PORT 2`, `SERIAL_PORT_2 -1`, `BAUDRATE 115200`
+- Drivers: `TMC2209` on X / Y / Z / E0
+- Single extruder: `EXTRUDERS 1`
+- Display: `CR10_STOCKDISPLAY`
+- SD printing: `SDSUPPORT`
+
+#### Build volume and kinematics
+
+- Build size: **215 x 235 x 250 mm** (`X_BED_SIZE 215`, `Y_BED_SIZE 235`, `Z_MAX_POS 250`)
+- Steps/mm: `X80 Y80 Z400 E424.9`
+- Max feedrate (mm/s): `X300 Y300 Z15 E120`
+- Max accel (mm/s²): `X3000 Y3000 Z100 E10000`
+- Print / Retract / Travel accel (mm/s²): `1000 / 1800 / 1800`
+- `S_CURVE_ACCELERATION` enabled
+- `LIN_ADVANCE` enabled (`ADVANCE_K 0.0` by default)
+- `ADAPTIVE_STEP_SMOOTHING` enabled
+
+#### Probe and leveling behavior
+
+- `BLTOUCH` enabled (works for CR Touch)
+- `USE_PROBE_FOR_Z_HOMING` enabled
+- `Z_SAFE_HOMING` enabled (homes Z at bed center)
+- Probe offset: `NOZZLE_TO_PROBE_OFFSET { -31.8, -40.5, 0 }`
+- Probing margin: `PROBING_MARGIN 10`
+- **Leveling mode currently enabled:** `MESH_BED_LEVELING` (manual mesh)
+- `ENABLE_LEVELING_AFTER_G28` enabled
+- `LCD_BED_LEVELING` and `LCD_BED_TRAMMING` enabled
+
+> Note for enthusiasts: although CR Touch is installed, this build currently uses **manual mesh leveling** (`MESH_BED_LEVELING`), not automatic bilinear/UBL probing (`AUTO_BED_LEVELING_BILINEAR` / `AUTO_BED_LEVELING_UBL`).
+
+#### Dual Z details
+
+- This configuration uses one Z axis driver definition (`Z_DRIVER_TYPE TMC2209`), with no independent `Z2_DRIVER_TYPE` active.
+- `Z_MULTI_ENDSTOPS` and `Z_STEPPER_AUTO_ALIGN` are not enabled.
+
+In practice, this means dual Z is currently treated as a mechanically linked/shared Z system (common on Ender dual-Z kits), rather than independently auto-aligned by firmware.
+
+#### Filament runout and pause workflow
+
+- `FILAMENT_RUNOUT_SENSOR` enabled
+- `NUM_RUNOUT_SENSORS 1`
+- `FIL_RUNOUT_ENABLED_DEFAULT true`
+- `FILAMENT_RUNOUT_SCRIPT "M600"`
+- `FILAMENT_RUNOUT_DISTANCE_MM 25`
+- `ADVANCED_PAUSE_FEATURE` enabled (required for M600 workflow)
+- `FILAMENT_LOAD_UNLOAD_GCODES` enabled (`M701` / `M702`)
+
+#### Thermal and fan behavior
+
+- Hotend sensor: `TEMP_SENSOR_0 5`
+- Bed sensor: `TEMP_SENSOR_BED 1`
+- `PIDTEMP` and `PIDTEMPBED` enabled
+- Hotend auto fan: `E0_AUTO_FAN_PIN FAN1_PIN`
+- Auto-fan turns on above `EXTRUDER_AUTO_FAN_TEMPERATURE 50`
+
+#### TMC driver settings (active defaults)
+
+- Currents (RMS mA): `X580 Y580 Z580 E650`
+- Microsteps: `16` on X/Y/Z/E
+- `INTERPOLATE true`
+- `STEALTHCHOP_XY`, `STEALTHCHOP_Z`, and `STEALTHCHOP_E` enabled
+- `CHOPPER_TIMING CHOPPER_DEFAULT_24V`
+
+### Quick G-code reference for this setup
+
+- `G28` - Home all axes (Z homes with CR Touch at center)
+- `G29` - Run manual mesh leveling routine (for `MESH_BED_LEVELING`)
+- `M851` - Set probe Z offset
+- `M500` - Save settings to EEPROM
+- `M420 S1` - Enable stored leveling mesh
+- `M412` - Filament runout sensor on/off and status
+- `M600` - Filament change (also triggered by runout)
+
+### Typical first-time calibration order
+
+1. Mechanical tramming (bed screws) from LCD tramming menu.
+2. Home (`G28`) and set probe Z offset (`M851`, babystepping if needed).
+3. Build/update mesh (`G29`) and save (`M500`).
+4. Verify first layer, then tune flow / pressure advance (`M900`) if desired.
+
 ## Example Configurations
 
 Before you can build Marlin for your machine you'll need a configuration for your specific hardware. Upon request, your vendor will be happy to provide you with the complete source code and configurations for your machine, but you'll need to get updated configuration files if you want to install a newer version of Marlin. Fortunately, Marlin users have contributed dozens of tested configurations to get you started. Visit the [MarlinFirmware/Configurations](//github.com/MarlinFirmware/Configurations) repository to find the right configuration for your hardware.
