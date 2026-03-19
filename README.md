@@ -60,11 +60,11 @@ This repository is currently configured for an **Ender-3 Pro** with these upgrad
 - `Z_SAFE_HOMING` enabled (homes Z at bed center)
 - Probe offset: `NOZZLE_TO_PROBE_OFFSET { -31.8, -40.5, 0 }`
 - Probing margin: `PROBING_MARGIN 10`
-- **Leveling mode currently enabled:** `MESH_BED_LEVELING` (manual mesh)
+- **Leveling mode currently enabled:** `AUTO_BED_LEVELING_BILINEAR` (CR Touch auto-probing)
 - `ENABLE_LEVELING_AFTER_G28` enabled
 - `LCD_BED_LEVELING` and `LCD_BED_TRAMMING` enabled
 
-> Note for enthusiasts: although CR Touch is installed, this build currently uses **manual mesh leveling** (`MESH_BED_LEVELING`), not automatic bilinear/UBL probing (`AUTO_BED_LEVELING_BILINEAR` / `AUTO_BED_LEVELING_UBL`).
+> Note for enthusiasts: this build uses **automatic bilinear probing** with CR Touch (`AUTO_BED_LEVELING_BILINEAR`).
 
 #### Dual Z details
 
@@ -102,7 +102,7 @@ In practice, this means dual Z is currently treated as a mechanically linked/sha
 ### Quick G-code reference for this setup
 
 - `G28` - Home all axes (Z homes with CR Touch at center)
-- `G29` - Run manual mesh leveling routine (for `MESH_BED_LEVELING`)
+- `G29` - Probe the bed and build/update bilinear mesh with CR Touch
 - `M851` - Set probe Z offset
 - `M500` - Save settings to EEPROM
 - `M420 S1` - Enable stored leveling mesh
